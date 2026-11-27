@@ -1,0 +1,16 @@
+{
+  "id": "bubududugame-typespec",
+  "name": "TypeSpec",
+  "programArgs": {
+    "default": "node \"$PROJECT_DIR$/openapi/node_modules/@typespec/compiler/cmd/tsp-server.js\" --stdio"
+  },
+  "fileTypeMappings": [
+    {
+      "fileType": {
+        "name": "TypeSpec",
+        "patterns": ["*.tsp"]
+      },
+      "languageId": "typespec"
+    }
+  ]
+}

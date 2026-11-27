@@ -1,0 +1,34 @@
+{
+  "version": "classic-2",
+  "keepsakes": {
+    "saucer": "saucer-classic.png",
+    "strawberry": "strawberry-classic.png",
+    "key": "key-classic.png",
+    "bow": "bow-classic.png"
+  },
+  "photo": {
+    "image": "photo-picnic.jpg",
+    "description": "Дуду с красной бабочкой на клетчатом пледе у пруда.",
+    "dudu": {
+      "x": 0.585,
+      "y": 0.33,
+      "width": 0.29,
+      "height": 0.55
+    }
+  },
+  "bonusPhoto": {
+    "image": "photo-bakery.jpg",
+    "description": "Дуду сидит возле весов и клубничного торта в пекарне.",
+    "dudu": {
+      "x": 0.1,
+      "y": 0.345,
+      "width": 0.3,
+      "height": 0.5
+    }
+  },
+  "clue": {
+    "label": "Демонстрационная запись",
+    "recording": "kiosk-demo.wav",
+    "transcript": "Бубу! Вижу пруд… Он везёт меня в парк!"
+  }
+}

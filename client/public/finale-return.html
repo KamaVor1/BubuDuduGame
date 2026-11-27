@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Конверт Дуду</title>
+<script defer src="/dialogue.js"></script>
+<style>
+  body { margin: 0; background: #f6ecd9; color: #402c26; font: 1.15rem/1.5 system-ui, sans-serif }
+  main { max-width: 30rem; margin: 8vh auto; padding: 1.5rem; background: #fff9ed; border-radius: 1rem }
+  h1 { font: bold 2rem Georgia, serif }
+  a, button { display: inline-block; padding: .7rem 1rem; margin: .35rem 0; border: 0; border-radius: .65rem; background: #674536; color: white; font: inherit; cursor: pointer }
+  #cards, #hint-order { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem }
+  #cards button { display: grid; justify-items: center; background: #f5e5ca; color: inherit }
+  img { width: 4rem; height: 4rem; object-fit: contain }
+  #memory img { width: 8rem; height: 8rem }
+  #postcard img { width: 100%; height: auto }
+  #hint-order { display: flex; flex-wrap: wrap; padding: 0; list-style: none }
+  #hint-order li { display: flex; align-items: center }
+  #hint-order img { width: clamp(2rem, 10vw, 3.5rem) }
+  #hint-order li + li::before { content: '→'; margin-right: .25rem }
+  .reunion { position:relative; isolation:isolate; overflow:hidden; padding:7rem 1rem .8rem; border-radius:.9rem; background:radial-gradient(ellipse at 50% 100%,#edb996,#fae7c7 75%); }
+  .reunion img { position:absolute; z-index:-1; width:auto; height:7rem; left:50%; top:.6rem; transform:translateX(-50%) rotate(-4deg); }
+  .reunion .parcel { position:absolute; z-index:-1; top:5.9rem; left:49%; width:4.8rem; height:2.5rem; border-radius:.22rem; background:linear-gradient(90deg,transparent 43%,#ae5b60 43% 56%,transparent 56%),#c99572; box-shadow:inset 0 5px #e6bf98; }
+  .reunion .balloon { position:absolute; z-index:-1; left:calc(50% + 3.8rem); top:2.2rem; width:1.4rem; height:1.9rem; border-radius:48% 45% 56% 53%; transform:rotate(18deg); background:linear-gradient(125deg,#f3b1a2,#c87978 60%,#ad6966 64%,#d99086 70%); }
+  .balloon::after { content:''; position:absolute; top:100%; left:50%; height:2.2rem; border-left:1px solid #805648; transform:rotate(17deg); }
+  .reunion p { margin:0; padding:.6rem .8rem; border-radius:.6rem; background:#fff9edf5; }
+  .reunion strong { display:block; }
+  .reunion .spoken { display:block; }
+  .reunion button { margin:.45rem .25rem 0 0; padding:.45rem .65rem; font-size:.94rem; }
+  .reunion button[hidden] { display:none; }
+</style>
+<main>
+  <h1>Конверт Дуду</h1>
+  <section id="ready" hidden><p>Финал сохранён на этом устройстве. У коробки вернись в игру.</p>
+    <p id="point"></p>
+    <a id="map" target="_blank" rel="noreferrer">Открыть Яндекс Карты</a>
+    <button id="found">Я нашла Дуду</button>
+  </section>
+  <section id="at-box" hidden><h2 tabindex="-1">Нашли Дуду!</h2>
+    <div class="reunion"><img id="meeting-dudu" alt="Дуду выглядывает из-за подарка" hidden><i class="parcel" aria-hidden="true"></i><i class="balloon" aria-hidden="true"></i>
+      <p><strong>Дуду</strong><span class="spoken" aria-live="polite">Вы нашли меня! Когда занавес открылся, я первым делом увидел твой бант, Бубу. Потом уже заметил, что фокусник сбежал. И торт цел! С днём рождения!</span></p>
+      <button type="button" id="ask-ribbons">Ты видел нас в парке?</button>
+      <button type="button" id="ask-gift">Как ты уберёг подарок?</button>
+    </div>
+    <h3>Загадка Дуду</h3><p id="riddle"></p>
+    <h3>Рассмотреть воспоминания</h3><div id="cards"></div>
+    <button id="show-hint">Последняя подсказка</button>
+    <button id="open-gift">Подарок открыт</button>
+  </section>
+  <section id="memory" hidden><h2 tabindex="-1"></h2><img alt=""><p></p>
+    <button class="back">Вернуться к загадке</button></section>
+  <section id="hint" hidden><h2 tabindex="-1">Последняя подсказка</h2><p></p><ol id="hint-order"></ol>
+    <button class="back">Вернуться к загадке</button></section>
+  <section id="postcard" hidden><h2 tabindex="-1">Открытка Дуду</h2><img alt="Открытка от Дуду"><p></p>
+    <button id="return-field">Вернуться на поле</button>
+    <small id="field-status" role="status"></small>
+  </section>
+  <div id="save-error" role="alert" hidden>Не удалось сохранить этап на устройстве.
+    <button id="retry-save">Повторить</button></div>
+</main>
+<script type="application/json" id="bundle"></script>
+<script>
+  function startFinale(bundle) {
+    const spoken = document.querySelector('.reunion .spoken')
+    for (const [id, reply] of [
+      ['ask-ribbons', 'Видел! Помнишь первую ленту? Я уронил её случайно. А потом заметил, как ты за ней прыгнула, и стал развязывать бантики один за другим.'],
+      ['ask-gift', 'Я зажал коробку коленками. Всю дорогу думал: только бы крем не съехал набок! Кажется, один кусочек всё-таки придётся съесть ложкой. Вместе?'],
+    ]) {
+      const question = document.getElementById(id)
+      question.onclick = () => {
+        spoken.textContent = reply
+        question.hidden = true
+        const next = document.querySelector('.reunion button:not([hidden])') || document.getElementById('show-hint')
+        next.focus({ preventScroll:true })
+      }
+    }
+    const point = bundle.latitude + ', ' + bundle.longitude
+    if (bundle.dudu) {
+      const dudu = document.getElementById('meeting-dudu')
+      dudu.src = bundle.dudu
+      dudu.hidden = false
+    }
+    document.getElementById('point').textContent = point
+    const pin = [bundle.longitude, bundle.latitude].map(value => value.replace(/^\+/, '')).join(',')
+    document.getElementById('map').href = 'https://yandex.ru/maps/?' + new URLSearchParams({ ll: pin, pt: pin + ',pm2rdm', z: '18' })
+    const memories = {
+      bow: ['Бант', 'В парке у мостика Дуду обронил бант.'],
+      saucer: ['Блюдце', 'На кухне под блюдцем нашёлся первый обрывок со звездой.'],
+      key: ['Музыкальная клавиша', 'В музыкальном киоске на пюпитре осталась клавиша с записью.'],
+      strawberry: ['Клубника', 'В кафе под полкой с клубникой нашлись клочки записки.']
+    }
+    function picture(item) {
+      const image = document.createElement('img')
+      image.src = bundle.images[item]
+      image.alt = memories[item][0]
+      return image
+    }
+    for (const [item, [title]] of Object.entries(memories)) {
+      const button = document.createElement('button')
+      button.id = 'card-' + item
+      const image = picture(item)
+      image.alt = ''
+      button.append(image, title)
+      button.onclick = () => { location.hash = 'memory-' + item }
+      document.getElementById('cards').append(button)
+    }
+    document.getElementById('riddle').textContent = bundle.materials.riddle
+    document.querySelector('#hint p').textContent = bundle.materials.hint
+    for (const item of ['saucer', 'strawberry', 'key', 'bow']) {
+      const step = document.createElement('li')
+      step.append(picture(item))
+      document.getElementById('hint-order').append(step)
+    }
+    document.querySelector('#postcard p').textContent = bundle.materials.postcard
+    document.querySelector('#postcard img').src = bundle.postcardImage
+    const progressKey = 'bubu-finale-progress:' + bundle.journeyId
+    const fieldButton = document.getElementById('return-field')
+    fieldButton.onclick = () => location.assign(bundle.fieldPath)
+    function updateFieldButton(progress) {
+      fieldButton.disabled = !navigator.onLine || !!progress.pending
+      document.getElementById('field-status').textContent = fieldButton.disabled
+        ? 'Поле откроется после подключения и сохранения.' : ''
+    }
+    const errorBox = document.getElementById('save-error')
+    function readProgress() {
+      const saved = JSON.parse(localStorage.getItem(progressKey))
+      if (bundle.online) {
+        if (bundle.confirmed || saved?.stage === 'postcard') return { stage: 'postcard' }
+        if (localStorage.getItem(progressKey + ':found')) return { stage: 'at-box' }
+      }
+      return saved || { stage: 'ready' }
+    }
+    function storageError(retry) {
+      errorBox.hidden = false
+      document.getElementById('retry-save').onclick = retry
+    }
+    // Serialize the stage and pending command as one record across all tabs.
+    async function advance(stage) {
+      try {
+        if (bundle.online) {
+          if (stage === 'at-box') localStorage.setItem(progressKey + ':found', '1')
+          else {
+            const response = await fetch('/api/journeys/' + encodeURIComponent(bundle.journeyId) + '/actions', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000),
+              body: JSON.stringify({ type: 'openGift', actionId: bundle.actionId })
+            })
+            if (!response.ok || (await response.json()).stage !== 'postcard') throw Error()
+            localStorage.setItem(progressKey, JSON.stringify({ stage }))
+          }
+          errorBox.hidden = true
+          showPhase()
+          return
+        }
+        await navigator.locks.request(progressKey, () => {
+          const current = readProgress()
+          if (current.stage === 'postcard' || current.stage === stage) return
+          const next = stage === 'postcard' ? { stage, pending: crypto.randomUUID() } : { stage }
+          localStorage.setItem(progressKey, JSON.stringify(next))
+        })
+        errorBox.hidden = true
+        showPhase()
+        if (stage === 'postcard') void sync()
+      } catch {
+        storageError(() => advance(stage))
+      }
+    }
+    let syncTimer
+    async function sync() {
+      if (bundle.online) return
+      clearTimeout(syncTimer)
+      try {
+        await navigator.locks.request(progressKey + ':send', async () => {
+          const { pending } = readProgress()
+          if (!pending) return
+          const response = await fetch('/api/journeys/' + encodeURIComponent(bundle.journeyId) + '/actions', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000),
+            body: JSON.stringify({ type: 'openGift', actionId: pending })
+          })
+          if (!response.ok || (await response.json()).stage !== 'postcard') throw Error()
+          await navigator.locks.request(progressKey, () => {
+            if (readProgress().pending === pending) {
+              try {
+                localStorage.setItem(progressKey, JSON.stringify({ stage: 'postcard' }))
+                updateFieldButton({ stage: 'postcard' })
+              } catch {
+                storageError(sync)
+                return
+              }
+              errorBox.hidden = true
+            }
+          })
+        })
+      } catch {
+        if (navigator.onLine) syncTimer = setTimeout(sync, 5000)
+      }
+    }
+    function showPhase() {
+      let stage
+      try {
+        const progress = readProgress()
+        stage = progress.stage
+        if (stage === 'postcard') updateFieldButton(progress)
+      } catch {
+        storageError(showPhase)
+        return
+      }
+      const hash = location.hash.slice(1)
+      const item = hash.startsWith('memory-') && hash.slice(7)
+      let phase = stage
+      if (stage === 'at-box' && hash === 'hint') phase = hash
+      if (stage === 'at-box' && item && Object.hasOwn(memories, item)) {
+        phase = 'memory'
+        document.querySelector('#memory h2').textContent = memories[item][0]
+        document.querySelector('#memory p').textContent = memories[item][1]
+        document.querySelector('#memory img').src = bundle.images[item]
+      }
+      for (const section of document.querySelectorAll('section')) section.hidden = section.id !== phase
+      document.querySelector('#' + phase + ' h2')?.focus()
+    }
+    document.getElementById('show-hint').onclick = () => { location.hash = 'hint' }
+    document.querySelectorAll('.back').forEach(button => { button.onclick = () => { location.hash = 'at-box' } })
+    document.getElementById('found').onclick = () => advance('at-box')
+    document.getElementById('open-gift').onclick = () => advance('postcard')
+    addEventListener('online', () => { showPhase(); void sync() })
+    addEventListener('offline', showPhase)
+    addEventListener('pageshow', () => { showPhase(); void sync() })
+    addEventListener('storage', event => {
+      if (event.key === progressKey || event.key === progressKey + ':found') {
+        showPhase()
+        if (event.newValue) void sync()
+      }
+    })
+    addEventListener('hashchange', showPhase)
+    if (bundle.online) {
+      document.querySelector('#ready p').textContent = 'Координаты готовы. Когда доберёшься до коробки, нажми «Я нашла Дуду».'
+      errorBox.firstChild.textContent = 'Не удалось сохранить этап. Проверь подключение и попробуй ещё раз. '
+    }
+    showPhase()
+  }
+  const embedded = document.getElementById('bundle').textContent
+  if (embedded) startFinale(JSON.parse(embedded))
+  else {
+    const params = new URLSearchParams(location.search)
+    const id = params.get('journey')
+    const data = sessionStorage.getItem('bubu-online-finale-v8:' + id)
+    if (data) startFinale(JSON.parse(data))
+    else if (id) {
+      params.set('prepareFinale', '1')
+      location.replace('/?' + params)
+    }
+  }
+</script>
+</html>
+<!-- finale-return-complete -->

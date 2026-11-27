@@ -1,0 +1,17 @@
+<section id="cinema-house" class="paper" aria-labelledby="cinema-title" hidden>
+  <header class="cafe-header">
+    <h1 id="cinema-title" tabindex="-1">Домашний кинотеатр</h1>
+    <button id="leave-cinema">← К киоску</button>
+  </header>
+  <p id="cinema-message" role="status"></p>
+  <button id="buy-cinema" class="primary" hidden>Войти за {{entryCost}} печеньку</button>
+  <div id="cinema-projector" hidden>
+    <label id="focus-chart">Наведи резкость на звёзды
+      <span id="focus-stars" aria-hidden="true">✧ ✦ ✧</span>
+      <input id="film-focus" type="range" min="0" max="6" value="0" aria-label="Резкость проектора">
+    </label>
+    <div id="cinema-screen"></div>
+    <button id="cinema-crank" aria-label="Повернуть ручку проектора"><span aria-hidden="true"></span></button>
+  </div>
+  <button id="cinema-retry" hidden>Повторить сохранение</button>
+</section>

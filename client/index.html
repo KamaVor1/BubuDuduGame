@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf2df">
+  <link rel="icon" href="data:,">
+  <title>Куда пропал Дуду?</title>
+  <script defer src="/dialogue.js"></script>
+</head>
+<body>
+  <main>
+    <section id="tag-sample" class="paper" aria-labelledby="tag-title" hidden>
+      <h1 id="tag-title">Образец бирки</h1>
+      <div class="tag-grid">
+        <figure><img data-keepsake="saucer" alt=""><figcaption>Блюдце</figcaption></figure>
+        <figure><img data-keepsake="strawberry" alt=""><figcaption>Клубника</figcaption></figure>
+        <figure><img data-keepsake="key" alt=""><figcaption>Музыкальная клавиша</figcaption></figure>
+        <figure><img data-keepsake="bow" alt=""><figcaption>Бант</figcaption></figure>
+      </div>
+    </section>
+    <div id="journey-status" class="paper" hidden>
+      <p id="journey-message" role="status"></p>
+      <button id="journey-retry" hidden>Повторить</button>
+    </div>
+    <section id="location-room" class="novel-stage" aria-labelledby="room-title" hidden>
+      <header class="room-heading"><h1 id="room-title"></h1><button id="room-back">← Карта</button></header>
+      <div class="novel-picture">
+        <div class="doorway" aria-hidden="true"></div>
+        <button id="room-object"><span id="object-label"></span></button>
+      </div>
+      <div id="room-dialogue" class="novel-dialogue" tabindex="-1" aria-live="polite">
+        <i class="speaker-face" aria-hidden="true"></i>
+        <div><strong id="room-speaker"></strong><p id="room-line"></p>
+          <div class="room-questions"><button id="baker-answer" hidden></button><button id="room-question" hidden></button></div>
+        </div>
+      </div>
+    </section>
+    <section id="intro" class="novel-stage" data-place="yard" aria-labelledby="intro-title" hidden>
+      <div id="home-curtain" aria-hidden="true"></div>
+      <header class="room-heading"><h1 id="intro-title">Куда пропал Дуду?</h1></header>
+      <div class="novel-picture"><div class="doorway" aria-hidden="true"></div></div>
+      <div class="novel-dialogue">
+        <i id="portrait" aria-hidden="true"></i>
+        <div><strong>Бубу</strong>
+          <div class="intro-lines" aria-live="polite" aria-atomic="true">
+            <p>Вот и ты! С днём рождения! Заходи скорее. Дуду велел мне к девяти поставить чайник. Хотел устроить тебе сюрприз.</p>
+            <p hidden>Он помнит твой любимый торт — «Графские развалины». Уже и чай остыл, а где торт? И где сам Дуду?</p>
+            <p hidden>Поможешь его найти? Начнём с нашего кухонного стола. Возьму одну печеньку из дома — по дороге её можно обменять на вход за сувениром.</p>
+          </div>
+          <small class="reading-tip">Нажми на реплику, чтобы прочитать её целиком.</small>
+          <button id="next-line">Дальше →</button>
+          <button id="follow" hidden>Осмотреться в доме →</button>
+        </div>
+      </div>
+    </section>
+    <section id="field" class="paper" aria-labelledby="title" hidden>
+      <header class="field-header">
+        <h1 id="title" tabindex="-1">По следам Дуду</h1>
+        <div class="map-wallet"><span id="map-cookies" aria-hidden="true"><i class="biscuit"></i></span><p id="balance" class="balance">1 печенька</p></div>
+        <button id="open-backpack" aria-label="Открыть рюкзак" title="Рюкзак" hidden>🎒</button>
+      </header>
+      <p class="arrival-guide">Бубу ждёт тебя в гости. Найди на карте её дом и постучи в дверь.</p>
+      <aside class="town-dialogue" aria-label="Реплика Бубу"><i class="speaker-face" aria-hidden="true"></i><div><strong>Бубу</strong><p id="town-line" aria-live="polite">Заглянем в кондитерскую или пробежимся по парку?</p><button id="trail-action" hidden></button></div></aside>
+      <div class="trail-key"><span>Поиски Дуду</span><span>По желанию</span></div>
+      <div class="town-board">
+      <canvas id="trail-roads" width="600" height="1040" aria-hidden="true"></canvas>
+      <ol class="route">
+        <li id="kitchen-cell" class="here" aria-current="location">
+          <i id="kitchen-token" class="bubu-token" aria-hidden="true"></i>
+          <div><strong>Дом Бубу и Дуду</strong><small id="kitchen-location">Бубу здесь</small>
+            <button id="arrive-home" hidden>Подойти к дому Бубу и Дуду</button>
+            <button id="kitchen-memory" aria-label="Прочитать записку дома" hidden>Воспоминание</button>
+            <button id="enter-kitchen" hidden>Осмотреть стол в доме Бубу и Дуду</button>
+          </div>
+          <span id="baking-label">Пекарня · бесплатно</span>
+        </li>
+        <li id="baking-cell" class="open" hidden><strong>Пекарня</strong><small>Бесплатно</small>
+          <button id="enter-baking">Испечь печенье</button></li>
+        <li id="cafe-cell" class="open"><i id="cafe-token" aria-hidden="true">☕</i>
+          <div><strong>Кондитерская</strong><small id="cafe-availability">Открыта</small>
+            <small id="cafe-location" hidden>Бубу здесь</small>
+            <button id="read-cafe-card" hidden>Находка в кондитерской</button>
+            <button id="personal-cafe" hidden>В кондитерскую</button>
+            <button id="enter" hidden>В кондитерскую</button>
+          </div>
+        </li>
+        <li id="photo-cell"><i id="photo-token" aria-hidden="true"></i><div><strong id="photo-name">Фотобудка</strong>
+          <small id="photo-location" hidden>Бубу здесь</small>
+          <button id="enter-photo" hidden>Собрать снимок</button><button id="read-photo-card" hidden>Посмотреть обрывок</button></div><span id="photo-status">После кондитерской</span></li>
+        <li id="kiosk-cell"><i id="kiosk-token" aria-hidden="true"></i><div><strong id="kiosk-name">Музыкальный киоск</strong><small id="kiosk-location" hidden>Бубу здесь</small><button id="enter-kiosk" hidden>Войти в киоск</button><button id="read-kiosk-card" hidden>Посмотреть клавишу</button></div><span id="kiosk-status">После фотобудки</span></li>
+        <li id="park-cell"><i id="park-token" aria-hidden="true"></i><div><strong id="park-name">Парк</strong><small id="park-location" hidden>Бубу здесь</small><button id="enter-park" hidden>В парк</button><button id="personal-park" hidden>Войти в парк</button><button id="read-park-card" hidden>Посмотреть бант</button></div></li>
+        <li id="workshop-cell"><i id="workshop-token" aria-hidden="true"></i><div><strong id="workshop-name">Мастерская</strong><small id="workshop-location" hidden>Бубу здесь</small><button id="enter-workshop" hidden>Войти в мастерскую</button><button id="read-workshop-card" hidden>Посмотреть конверт</button></div><span id="workshop-status">После парка</span></li>
+      </ol>
+      <div id="town-walker" aria-hidden="true"><i></i></div>
+      <aside id="fork-choice" aria-label="Бубу на развилке" hidden>
+        <div><i class="speaker-face" aria-hidden="true"></i><p id="fork-line"></p></div>
+        <button id="fork-turn"></button><button id="fork-continue" aria-describedby="fork-line"></button>
+      </aside>
+      </div>
+      <footer id="demo-note" class="note"><h2>Пробная прогулка</h2><p>Здесь открыты кондитерская и парк. Расследование начинается по личной ссылке.</p>
+      </footer>
+      <footer id="personal-note" class="note" hidden>
+        <button id="read-order" hidden>Прочитать записку со звездой</button>
+        <p id="box-contents" hidden></p>
+        <button id="read-bonus-photo" hidden>Посмотреть бонусный снимок</button>
+      </footer>
+    </section>
+    <section id="baking" class="paper" aria-labelledby="baking-title" hidden>
+      <header class="cafe-header"><h1 id="baking-title">Пекарня</h1><span id="baking-bag" class="reward-bag" aria-hidden="true">🎒</span><button id="leave-baking">На тропинку</button></header>
+      <div class="novel-vignette" data-place="baking"><div class="novel-dialogue"><i class="speaker-face" aria-hidden="true"></i>
+        <div><strong>Бубу</strong><p id="baking-status" role="status"></p></div></div></div>
+      <div class="baking-tray">
+        <button id="baking-cutter" aria-label="Прижать и отпустить формочку">Формочка</button>
+        <svg id="baking-cookie" viewBox="0 0 100 100" role="img" aria-label="Печенье с направляющей в форме сердца" hidden>
+          <polyline class="baking-guide" fill="none"></polyline>
+          <g class="baking-dots"></g><polyline class="baking-icing" fill="none"></polyline>
+          <circle class="baking-tip" r="3"></circle>
+        </svg>
+      </div>
+      <button id="baking-retry" hidden>Повторить сохранение</button>
+    </section>
+    <section id="backpack" class="paper" aria-labelledby="backpack-title" hidden>
+      <header class="cafe-header"><h1 id="backpack-title" tabindex="-1">Рюкзак</h1><button id="leave-backpack">← На поле</button></header>
+      <div class="cookie-pocket" aria-label="Печеньки"><span id="pocket-cookies" aria-hidden="true"><i class="biscuit"></i></span><strong id="cookie-count"></strong></div>
+      <h2>Находки</h2><p id="backpack-finds"></p>
+      <h2>Сувениры</h2><p id="backpack-empty">Пока пусто</p>
+      <div id="backpack-cards"></div>
+    </section>
+    <section id="photo-scene" class="paper" aria-labelledby="photo-title" hidden>
+      <header class="cafe-header"><h1 id="photo-title">Фотобудка</h1><button id="leave-photo">← На поле</button></header>
+      <p id="photo-guide" role="status"></p>
+      <details id="photo-reference"><summary>Посмотреть маленький отпечаток</summary><img alt="Целый снимок для сверки"></details>
+      <div id="photo-grid" role="group" aria-label="Фрагменты снимка"></div>
+      <button id="inspect-photo" class="primary" hidden>Рассмотреть снимок</button>
+      <div id="photo-area" hidden>
+        <img id="whole-photo" tabindex="-1" alt="" hidden>
+        <span id="photo-region" aria-hidden="true" hidden></span>
+        <span id="photo-lens" aria-hidden="true" hidden></span>
+        <button id="photo-target" aria-label="Поднять клочок записки" hidden>✉</button>
+      </div>
+      <button id="photo-help" hidden>Подсказка</button>
+      <article id="ticket-front" class="ticket" hidden>
+        <h2 tabindex="-1" id="ticket-front-title">Обрывок за фотографией</h2>
+        <button id="flip-ticket">Перевернуть и прочитать</button>
+        <p id="ticket-saving" role="status"></p>
+        <button id="photo-retry" hidden>Повторить</button>
+      </article>
+    </section>
+    <section id="ticket-back" class="paper" aria-labelledby="ticket-title" hidden>
+      <article class="ticket">
+        <h1 id="ticket-title" tabindex="-1">На обороте снимка</h1>
+        <div class="novel-vignette" data-place="photo"><div class="novel-dialogue"><i class="speaker-face" aria-hidden="true"></i><div><strong>Бубу</strong><p>На краю снимка чей-то рукав с фиолетовой звездой. Такая же была на обрывке! Сзади видна вывеска музыкальной лавки. Пойдём туда.</p></div></div></div>
+        <p>Широта <strong id="ticket-latitude"></strong></p>
+        <p>Долгота <strong id="ticket-longitude"></strong></p>
+      </article>
+      <button id="leave-ticket">← На поле</button>
+      <button id="replay-photo">Переиграть фотобудку</button>
+    </section>
+    <section id="music-kiosk" class="paper" aria-labelledby="kiosk-title" hidden>
+      <header class="cafe-header"><h1 id="kiosk-title" tabindex="-1">Музыкальный киоск</h1><button id="leave-kiosk">← На поле</button></header>
+      <h2 id="kiosk-round"></h2>
+      <p id="kiosk-phase" role="status"></p>
+      <div class="kiosk-keys" aria-label="Клавиши">
+        <button data-key="0" aria-label="Круг">●</button><button data-key="1" aria-label="Звезда">★</button>
+        <button data-key="2" aria-label="Треугольник">▲</button><button data-key="3" aria-label="Ромб">◆</button>
+      </div>
+      <div class="scene-choices"><button id="kiosk-repeat">Показать ещё раз</button><button id="kiosk-sound">Включить звук</button></div>
+      <button id="kiosk-retry" hidden>Повторить сохранение</button>
+    </section>
+    <section id="kiosk-card" class="paper" aria-labelledby="key-title" hidden>
+      <h1 id="key-title" tabindex="-1">Клавиша Дуду</h1>
+      <img class="keepsake" data-keepsake="key" alt="Музыкальная клавиша">
+      <div class="park-glimpse" aria-hidden="true"><img src="./src/assets/dudu.png" alt=""></div>
+      <div class="novel-vignette sighting" data-place="park"><div id="kiosk-sighting" role="img" aria-label="За окном фокусник на самокате держит Дуду"><img src="/src/assets/dudu.png" alt=""></div><div class="novel-dialogue"><i class="speaker-face" aria-hidden="true"></i><div><strong>Бубу</strong><p>Смотри в окно! Мужчина в цилиндре увозит Дуду на самокате! Дуду тянет к нам лапку… Скорее в парк!</p></div></div></div>
+      <div class="ticket"><p>Широта <strong id="key-latitude"></strong></p><p>Долгота <strong id="key-longitude"></strong></p></div>
+      <article class="note"><h2 id="clue-label"></h2><div class="novel-vignette" data-place="kiosk" data-speaker="dudu"><div class="novel-dialogue"><i class="speaker-face" aria-hidden="true"></i><div><strong>Запись Дуду</strong><p id="clue-text"></p></div></div></div>
+        <button id="play-clue">Прослушать подсказку</button><audio id="clue-audio"></audio>
+        <p id="clue-message" role="status"></p>
+      </article>
+      <div class="scene-choices"><button id="leave-key">← На поле</button><button id="replay-kiosk">Переиграть киоск</button></div>
+    </section>
+    <section id="cafe-card" class="paper" aria-labelledby="cafe-card-title" hidden>
+      <h1 id="cafe-card-title" tabindex="-1">Находка в кондитерской <span id="cafe-bag" class="reward-bag" aria-hidden="true">🎒</span></h1>
+      <div class="novel-vignette" data-place="cafe" data-speaker="baker"><div class="novel-dialogue"><i class="speaker-face" aria-hidden="true"></i><div><strong>Кондитер</strong><p>Пять клочков со звездой… Их оставил тот фокусник! А это квитанция фотобудки. Там могли заснять, кто шёл следом за Дуду. Держите печеньку за помощь!</p></div></div></div>
+      <figure class="keepsake-card"><img class="keepsake" data-keepsake="strawberry" alt=""><figcaption>Клубника с полки кондитера</figcaption></figure>
+      <p>Широта <strong id="card-latitude"></strong></p>
+      <p>Долгота <strong id="card-longitude"></strong></p>
+      <div class="scene-choices"><button id="leave-card">← На поле</button><button id="replay-cafe">Переиграть кондитерскую</button></div>
+    </section>
+    <section id="personal-kitchen" class="paper" aria-labelledby="kitchen-title" hidden>
+      <header class="cafe-header"><h1 id="kitchen-title">Дом Бубу и Дуду</h1><span id="kitchen-bag" class="reward-bag" aria-hidden="true">🎒</span><button id="leave-kitchen">← На поле</button></header>
+      <div id="kitchen-puzzle">
+        <p class="kitchen-guide">Освободи место, чтобы отодвинуть большое блюдце. Посуду можно двигать на одну свободную клетку. Когда покажется записка, нажми на неё, чтобы взять.</p>
+        <div id="kitchen-table" tabindex="-1" role="img" aria-label="Стол четыре на четыре. На столе семь предметов и два свободных места. Ищи записку под большим блюдцем."></div>
+        <div class="kitchen-tools">
+          <button id="kitchen-help">Помощь Бубу</button>
+          <button id="kitchen-reset">Вернуть раскладку</button>
+        </div>
+        <p id="kitchen-hint" role="status"></p>
+      </div>
+      <div id="cookie-scene" hidden>
+        <div class="novel-vignette" data-place="kitchen"><div class="novel-dialogue">
+          <i class="speaker-face" aria-hidden="true"></i>
+          <div><strong>Бубу</strong><p>Вот куда закатилась наша печенька на дорогу! Положу её в рюкзак. А бумажка всё ещё под блюдцем.</p></div>
+        </div></div>
+        <button id="return-to-table">К столу</button>
+      </div>
+    </section>
+    <section id="kitchen-note" class="paper" aria-labelledby="note-title" hidden>
+      <h1 id="note-title" tabindex="-1">Записка со звездой</h1>
+      <figure id="memory-item" class="keepsake-card" hidden><img class="keepsake" data-keepsake="saucer" alt=""><figcaption>Блюдце с первым обрывком</figcaption></figure>
+      <div id="order-form" class="note" hidden>
+        <i class="cocoa-print" aria-label="Шоколадный след лапы Дуду" role="img"></i>
+        <blockquote class="torn-letter">Мой лучший фокус — исчезновение! Хочешь найти Дуду? Ищи мою звезду там, где пахнет ванилью.<br><em>★ Фокусник</em></blockquote>
+        <small>Рядом знакомый почерк Дуду</small><p id="order-text"></p>
+        <h2>Координаты на обрывке</h2>
+        <p>Широта <strong id="latitude"></strong></p>
+        <p>Долгота <strong id="longitude"></strong></p>
+        <button id="leave-note">← На поле</button>
+        <button id="replay-kitchen" hidden>Переиграть</button>
+      </div>
+      <div id="note-saving" role="status"></div>
+      <button id="note-retry" hidden>Повторить</button>
+    </section>
+    <section id="park" class="paper" hidden aria-labelledby="park-title">
+      <header class="cafe-header"><h1 id="park-title">Парк</h1><button id="leave-park">← На поле</button></header>
+      <p id="park-guide" class="park-guide">Дуду бросает нам ленты, чтобы мы не потеряли самокат из виду! Нажми на тропу или ↑, чтобы прыгнуть. Удерживай для длинного прыжка. Под флажками пригнись. Каждая третья лента ускоряет Бубу.</p>
+      <div class="park-frame">
+        <div id="park-course" aria-label="Тропа от ворот через пруд к мостику"></div>
+        <div id="park-help" hidden>
+          <div class="novel-dialogue"><i class="speaker-face" aria-hidden="true"></i><div><strong>Бубу</strong><p id="park-help-question">Приблизить берег для следующего прыжка?</p></div></div>
+          <button id="accept-help" class="primary">Да, помочь</button>
+          <button id="decline-help">Продолжить как обычно</button>
+        </div>
+        <div id="park-pause" hidden><button id="resume-park" class="primary">Продолжить</button></div>
+      </div>
+      <div id="park-controls"><span id="park-ribbons">Ленты Дуду · 0</span><button id="park-duck">↓ Пригнуться</button></div>
+      <p id="park-status" role="status"></p>
+      <button id="open-help" hidden>Помощь Бубу</button>
+      <button id="retry-park">Снова от ворот</button>
+      <button id="park-save-retry" hidden>Повторить сохранение</button>
+    </section>
+    <section id="workshop-scene" class="paper" aria-labelledby="workshop-title" hidden>
+      <div id="workshop-lock">
+      <h1 id="workshop-title" tabindex="-1">Дверь мастерской</h1>
+      <p>На двери запасная мозаичная защёлка. Поворачивай плитки, чтобы соединить ручку с замочком.</p>
+      <h2 id="lock-stage"></h2>
+      <div class="workshop-table"><span aria-label="Ручка">●</span><div id="workshop-grid"></div><span aria-label="Замок">🔒</span></div>
+      <div class="scene-choices">
+        <button id="workshop-hint">Подсказать разрыв</button><button id="open-envelope" disabled>Открыть дверь</button>
+      </div>
+      </div>
+      <div id="note-desk" hidden>
+        <h1 tabindex="-1">Верстак Бубу</h1>
+        <p class="desk-guide">Подвинь обрывки друг к другу. Ищи продолжение строчек и лучей звезды. Совпавшие края сцепятся. Можно двигать и стрелками.</p>
+        <div class="letter-board" role="group" aria-label="Восемь обрывков на верстаке"></div>
+        <p class="cipher-face" hidden></p>
+        <button id="read-assembled-note" class="primary" hidden>Перевернуть записку</button>
+        <form class="cipher-form" hidden>
+          <h2>Шифр фокусника</h2><p class="equations"></p>
+          <label>x <input name="x" inputmode="numeric" pattern="[0-9]" maxlength="1" required></label>
+          <label>y <input name="y" inputmode="numeric" pattern="[0-9]" maxlength="1" required></label>
+          <button class="primary">Проверить с Бубу</button><button type="button" class="cipher-hint">Подсказка</button>
+        </form><p id="note-fit" role="status"></p>
+      </div>
+      <p id="workshop-message" role="status"></p>
+      <button id="workshop-retry" hidden>Повторить сохранение</button><button id="leave-workshop">На поле</button>
+    </section>
+    <section id="envelope-card" class="paper" aria-labelledby="envelope-title" hidden>
+      <h1 id="envelope-title" tabindex="-1">Конверт Дуду</h1>
+      <div class="novel-vignette" data-place="workshop"><div class="novel-dialogue"><i class="speaker-face" aria-hidden="true"></i><div><strong>Бубу</strong><p>Оба равенства сошлись! Теперь мы знаем, где фокусник держит Дуду. Идём за ним!</p></div></div></div>
+      <div class="ticket assembled-note"><p>Широта <strong id="envelope-latitude"></strong></p>
+        <p>Долгота <strong id="envelope-longitude"></strong></p></div>
+      <p id="finale-status" role="status"></p>
+      <button id="prepare-finale">Подготовить финал</button>
+      <a id="saved-finale" hidden>Открыть сохранённый финал</a>
+      <div class="scene-choices"><button id="replay-note">Снова сложить записку</button><button id="replay-workshop">Ещё раз открыть защёлку</button><button id="leave-envelope">На поле</button></div>
+    </section>
+    <section id="park-card" class="paper" aria-labelledby="bow-title" hidden>
+      <h1 id="bow-title" tabindex="-1">Бант Дуду</h1>
+      <img class="keepsake" data-keepsake="bow" alt="">
+      <div class="novel-vignette" data-place="park"><div class="novel-dialogue"><i class="speaker-face" aria-hidden="true"></i><div><strong>Бубу</strong><p>Самокат скрылся за мостом. Но Дуду успел бросить нам бант! В узле — последний обрывок со звездой. Скорее к верстаку: там хватит места разложить все улики.</p></div></div></div>
+      <p>Широта <strong id="bow-latitude"></strong></p>
+      <p>Долгота <strong id="bow-longitude"></strong></p>
+      <div class="scene-choices"><button id="leave-bow">← На поле</button><button id="replay-park">Переиграть парк</button></div>
+    </section>
+    <section id="bonus-photo-card" class="paper" aria-labelledby="bonus-title" hidden>
+      <h1 id="bonus-title" tabindex="-1">Бонусный снимок</h1>
+      <img id="bonus-photo-image" class="kitchen" alt="">
+      <button id="leave-bonus-photo">← На поле</button>
+    </section>
+    <section id="cafe" class="paper" hidden aria-labelledby="cafe-title">
+      <header class="cafe-header"><h1 id="cafe-title">Кондитерская</h1><button id="leave">← На поле</button></header>
+      <p>Собирай по три одинаковых ингредиента в ряд рядом с закрытыми ящиками. От такого ряда ящик откроется.</p>
+      <div class="order" aria-live="polite"><strong>Клочки записки</strong><span>✉ <b id="fragments">0</b> / 5</span></div>
+      <div id="board" role="img" aria-label="Игровое поле шесть на шесть"></div>
+      <p id="message" role="status"></p>
+      <button id="cafe-retry" hidden>Повторить сохранение</button>
+      <div class="cafe-tools">
+        <button id="hint">Подсказка Бубу</button>
+        <button id="spoon" aria-pressed="false" disabled>Ложка × 0</button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./src/container/main.ts"></script>
+</body></html>

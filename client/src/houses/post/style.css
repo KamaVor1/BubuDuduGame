@@ -1,0 +1,15 @@
+#post-message { margin: 16px 0; }
+#post-letter { position: relative; }
+.post-coupon {
+  color: #54362d; background: #fff7dd; padding: 22px 16px; border: 3px dashed #bf7d76;
+  border-radius: 10px; min-height: 165px; overflow-wrap: anywhere;
+}
+.post-coupon::before {
+  content: ''; float: right; width: 46px; height: 50px; margin: 0 0 5px 8px;
+  background: #f5e3db url('../../assets/dudu.png') center / contain no-repeat; border: 2px dotted #ac6973;
+}
+.post-coupon h2 { margin: 0 0 8px; color: #872e48; }
+#post-coating {
+  position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px;
+  touch-action: none; user-select: none; cursor: crosshair;
+}

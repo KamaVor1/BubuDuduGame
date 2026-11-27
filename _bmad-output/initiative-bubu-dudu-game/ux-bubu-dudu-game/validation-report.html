@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Куда пропал Дуду? · Проверка UX</title>
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --border: #e7e5e4;
+    --text: #1c1917;
+    --muted: #78716c;
+
+    --verdict-strong: #16a34a;
+    --verdict-adequate: #65a30d;
+    --verdict-thin: #d97706;
+    --verdict-broken: #dc2626;
+
+    --sev-low: #64748b;
+    --sev-medium: #ca8a04;
+    --sev-high: #ea580c;
+    --sev-critical: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  header.report-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .title h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .title .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  .synthesis {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--muted);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    font-size: 15.5px;
+  }
+  .synthesis p { margin: 0 0 10px; }
+  .synthesis p:last-child { margin-bottom: 0; }
+
+  .dimension-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .dim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .dim-card .dim-name { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .dim-card .dim-verdict { font-size: 14px; font-weight: 600; }
+
+  section.dimension, section.reviewer-section { margin-bottom: 14px; }
+  section.dimension details, section.reviewer-section details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  section summary {
+    padding: 14px 20px;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  section summary::-webkit-details-marker { display: none; }
+  section summary::before {
+    content: "▸";
+    display: inline-block;
+    color: var(--muted);
+    transition: transform 0.15s ease;
+  }
+  section details[open] summary::before { transform: rotate(90deg); }
+  section summary h2 {
+    display: inline;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    flex: 1;
+  }
+  .verdict-pill {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: white;
+  }
+  .verdict-strong { background: var(--verdict-strong); }
+  .verdict-adequate { background: var(--verdict-adequate); }
+  .verdict-thin { background: var(--verdict-thin); }
+  .verdict-broken { background: var(--verdict-broken); }
+
+  .dim-body { padding: 4px 20px 18px; }
+  .dim-judgment { color: var(--text); font-size: 14.5px; }
+  .dim-judgment p { margin: 0 0 10px; }
+
+  .findings-list { padding: 0 20px 4px; }
+  article.finding {
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+  }
+  article.finding:first-child { border-top: none; }
+  article.finding header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .badge {
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+  .badge-sev-low { background: rgba(100, 116, 139, 0.12); color: var(--sev-low); }
+  .badge-sev-medium { background: rgba(202, 138, 4, 0.14); color: var(--sev-medium); }
+  .badge-sev-high { background: rgba(234, 88, 12, 0.14); color: var(--sev-high); }
+  .badge-sev-critical { background: rgba(220, 38, 38, 0.14); color: var(--sev-critical); }
+  .finding-title { margin: 0; font-size: 15px; font-weight: 500; flex: 1; min-width: 200px; }
+  .finding-location { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; color: var(--muted); }
+  .finding-note, .finding-fix { margin-top: 6px; font-size: 14px; }
+  .finding-fix strong { color: var(--muted); font-weight: 500; }
+
+  .reviewer-source {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  .mechanical {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 24px;
+    font-size: 14px;
+  }
+  .mechanical h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .mechanical ul { margin: 0; padding-left: 20px; }
+  .mechanical li { margin-bottom: 4px; color: var(--text); }
+
+  footer.report-footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  footer .meta { display: flex; gap: 24px; flex-wrap: wrap; }
+</style>
+</head>
+<body><main class="container"><header class="report-header"><div class="title"><h1>Куда пропал Дуду? · Проверка UX</h1><div class="subtitle">2026-11-22 20:28:59 UTC</div></div></header><div class="synthesis"><p>Маршрут от вступления до коробки согласован. После проверки автор уточнил три пункта: отдельная свежая ссылка для именинницы, карточка предмета с отдельной кнопкой переигровки и запуск из Telegram на Android. Решения внесены в EXPERIENCE.md. Приоритет перед первым прототипом — управление прыжком, перед вручением — повторное открытие подготовленного финала без сети.</p><p>Критических замечаний по спецификации нет. Высокая — 3 · Средняя — 7 · Низкая — 3. В подсчёт включены получившие ответ вопросы.</p></div><div class="dimension-summary"><div class="dim-card"><div class="dim-name">Сценарии</div><div class="dim-verdict">Достаточно для прототипа</div></div><div class="dim-card"><div class="dim-name">Токены и контраст</div><div class="dim-verdict">Достаточно для прототипа</div></div><div class="dim-card"><div class="dim-name">Компоненты</div><div class="dim-verdict">Требует уточнения</div></div><div class="dim-card"><div class="dim-name">Состояния и восстановление</div><div class="dim-verdict">Требует уточнения</div></div><div class="dim-card"><div class="dim-name">Визуальные ссылки</div><div class="dim-verdict">Покрыто</div></div><div class="dim-card"><div class="dim-name">Объём</div><div class="dim-verdict">Покрыто</div></div><div class="dim-card"><div class="dim-name">Источники</div><div class="dim-verdict">Достаточно для прототипа</div></div><div class="dim-card"><div class="dim-name">Структура документов</div><div class="dim-verdict">Достаточно для прототипа</div></div></div><section class="dimension"><details><summary><h2>Сценарии</h2><span class="verdict-pill verdict-adequate">Достаточно для прототипа</span></summary><div class="dim-body"><p>Все шесть сцен ведут к настоящему замку, включая прохождение с нулём посещённых домиков.</p></div><div class="findings-list"><article class="finding"><header><span class="badge badge-sev-high">Высокая</span><h3>Прогресс репетиции</h3></header><p>Закрыто решением автора. Для подарка создаётся отдельная новая ссылка. Первый вход показывает вступление с одной печенькой, следующий вход по той же ссылке восстанавливает прогресс.</p></article><article class="finding"><header><span class="badge badge-sev-medium">Средняя</span><h3>Кухня и фотобудка</h3></header><p>Перенести в сценарии уже заданные PRD действия: возврат кухонной раскладки, тап по спрятанному печенью и две ступени подсказки к билету.</p></article></div></details></section>
+<section class="dimension"><details><summary><h2>Токены и контраст</h2><span class="verdict-pill verdict-adequate">Достаточно для прототипа</span></summary><div class="dim-body"><p>Ссылки на токены разрешаются. Для чернил и бумаги рассчитан контраст 13,27:1, для ленты и бумаги — 6,76:1.</p></div><div class="findings-list"><article class="finding"><header><span class="badge badge-sev-medium">Средняя</span><h3>Видимость фокуса и текста</h3></header><p>Зафиксировать пары для подписей и фокуса. Зелень на бумаге имеет контраст 1,36:1, для значимого контура использовать тёмные чернила.</p></article></div></details></section>
+<section class="dimension"><details open><summary><h2>Компоненты</h2><span class="verdict-pill verdict-thin">Требует уточнения</span></summary><div class="dim-body"><p>Основные игровые элементы описаны. Рюкзаку, бланку и медиа нужны дополнительные состояния.</p></div><div class="findings-list"><article class="finding"><header><span class="badge badge-sev-medium">Средняя</span><h3>Рюкзак, бланк и медиа</h3></header><p>Показать пустой рюкзак, пример частичной координаты со знаком и закрытыми разрядами, запуск и повтор личной записи.</p></article></div></details></section>
+<section class="dimension"><details open><summary><h2>Состояния и восстановление</h2><span class="verdict-pill verdict-thin">Требует уточнения</span></summary><div class="dim-body"><p>Повтор награды и возврат к скамейке предусмотрены. Основной пробел относится к офлайн-подтверждению финала.</p></div><div class="findings-list"><article class="finding"><header><span class="badge badge-sev-high">Высокая</span><h3>Открытие подарка без связи</h3></header><p>Предложение для приёмки: заранее загрузить финал, отключить сеть, нажать «Подарок открыт», закрыть вкладку и снова увидеть открытку. При восстановлении связи закрепить завершение один раз.</p></article><article class="finding"><header><span class="badge badge-sev-medium">Средняя</span><h3>Ошибка при первом открытии</h3></header><p>Если прогресс не загрузился, показать повтор загрузки. Вступление открывать после подтверждения нового прохода.</p></article></div></details></section>
+<section class="dimension"><details><summary><h2>Визуальные ссылки</h2><span class="verdict-pill verdict-strong">Покрыто</span></summary><div class="dim-body"><p>Обе ссылки на схемы работают. Раскладка кофейни действительно допускает указанный обмен.</p></div><div class="findings-list"></div></details></section>
+<section class="dimension"><details><summary><h2>Объём</h2><span class="verdict-pill verdict-strong">Покрыто</span></summary><div class="dim-body"><p>Четыре экрана прототипа описаны подробно, остальные сцены прослеживаются до финала.</p></div><div class="findings-list"></div></details></section>
+<section class="dimension"><details><summary><h2>Источники</h2><span class="verdict-pill verdict-adequate">Достаточно для прототипа</span></summary><div class="dim-body"><p>PRD доступен по ссылке в тексте, принятые решения записаны в журнале.</p></div><div class="findings-list"><article class="finding"><header><span class="badge badge-sev-low">Низкая</span><h3>Метаданные источников</h3></header><p>Добавить путь к PRD в метаданные UX-документов для автоматического чтения.</p></article></div></details></section>
+<section class="dimension"><details><summary><h2>Структура документов</h2><span class="verdict-pill verdict-adequate">Достаточно для прототипа</span></summary><div class="dim-body"><p>Разделы об управлении, доступности и двух платформах на месте.</p></div><div class="findings-list"><article class="finding"><header><span class="badge badge-sev-low">Низкая</span><h3>Ориентиры для художника</h3></header><p>Привязать раздел PRD с визуальными примерами к позам, композиции и поздравительной открытке.</p></article></div></details></section>
+<section class="reviewer-section"><details><summary><h2>Доступность</h2></summary><div class="dim-body"><p>Для киоска предусмотрены видимые символы и текст голосового. Читаемость на улице и удобство жестов проверяются в игре.</p></div><div class="findings-list"><article class="finding"><header><span class="badge badge-sev-high">Высокая</span><h3>Начало прыжка и окно помощи</h3></header><p>Для прототипа предложен старт при нажатии, ограничение высоты при отпускании. При открытой помощи остановить бег. Нажатие на помощь не должно одновременно вызывать прыжок.</p></article><article class="finding"><header><span class="badge badge-sev-medium">Средняя</span><h3>Область нажатия</h3></header><p>Для однострочной плашки измерено около 38 px при целевом размере 44 px. Проверить фактическую область кнопок и крайние ячейки в сборке.</p></article><article class="finding"><header><span class="badge badge-sev-medium">Средняя</span><h3>Лупа в фотобудке</h3></header><p>Предложение для прототипа: сместить увеличенный участок в сторону от пальца и оставить лупу на месте после отпускания. Следующий тап открывает билет.</p></article><article class="finding"><header><span class="badge badge-sev-low">Низкая</span><h3>Кинотеатр без звука</h3></header><p>Если смысл ролика зависит от речи, добавить подпись или субтитры.</p></article></div></details></section>
+<section class="reviewer-section"><details><summary><h2>Сквозной маршрут</h2></summary><div class="dim-body"><p>Три печеньки покрывают три домика. Пропуск боковых тропинок сохраняет возможность получить все координаты.</p></div><div class="findings-list"><article class="finding"><header><span class="badge badge-sev-medium">Средняя</span><h3>Возврат к пройденной сцене</h3></header><p>Автор выбрал карточку воспоминания и отдельную кнопку «Переиграть». Для парка проверить возможность забрать пропущенный снимок и однократность уже выданных наград.</p></article></div></details></section><div class="mechanical"><h3>Проверка схем</h3><p>Статический HTML открыт в Chrome. При ширине области просмотра 390 CSS px схемы заняли одну колонку, ячейка имела внутреннюю ширину 49 px, высота однострочного действия составила 37,97 px. При ширине 1262 px получились две колонки по 456 px. Это измерения компоновки. Переход из Telegram, жесты, синхронизацию и физический замок предстоит проверить на устройствах.</p></div><footer><p><a href="DESIGN.md">DESIGN.md</a> · <a href="EXPERIENCE.md">EXPERIENCE.md</a> · <a href="review-rubric.md">review-rubric.md</a> · <a href="review-accessibility.md">review-accessibility.md</a> · <a href="review-journey.md">review-journey.md</a></p>2026-11-22 20:28:59 UTC</footer></main></body></html>

@@ -1,0 +1,15 @@
+<section id="capsule-house" class="paper" aria-labelledby="capsule-title" hidden>
+      <header class="cafe-header"><h1 id="capsule-title" tabindex="-1">Автомат с фотокапсулами</h1><button id="leave-capsules">← К фотобудке</button></header>
+      <p id="capsule-message" role="status"></p>
+      <button id="buy-capsules" class="primary" hidden>Открыть за {{entryCost}} печеньку</button>
+      <div id="capsule-game" hidden>
+        <div class="capsule-case">
+          <span id="capsule-claw" aria-hidden="true"></span>
+          <div id="capsule-slots" role="group" aria-label="Положение клешни"></div>
+        </div>
+        <label>Длина троса <input id="claw-length" type="range" min="1" max="3" value="1" aria-label="Длина троса"></label>
+        <button id="drop-capsule" class="primary">Опустить клешню</button>
+      </div>
+      <button id="capsule-retry" hidden>Повторить</button>
+      <div id="capsule-result" hidden></div>
+    </section>

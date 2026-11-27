@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Куда пропал Дуду? · Поле и кофейня</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; color: #352821; background: #f6efe1; font: 1rem/1.45 system-ui, sans-serif }
+main { max-width: 60rem; margin: auto; padding: 1rem }
+h1 { font: bold clamp(1.7rem, 5vw, 2.6rem)/1.15 Georgia, serif }
+h2, h3, p { margin: 0 0 .65rem }
+h2, h3 { font-family: Georgia, serif }
+.frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; align-items: start }
+figure { margin: 0 }
+section { background: #fffaf0; padding: 1rem; border: 2px solid #574438; border-radius: 1rem }
+figcaption { margin: .6rem .2rem 1rem }
+.tools { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; border-bottom: 1px solid #ad9a82; padding-bottom: .5rem; margin-bottom: .75rem }
+.route { margin: .5rem 0 .9rem .6rem; padding: 0; list-style: none }
+.route li { position: relative; padding: .22rem .25rem .22rem 1rem; border-left: 4px solid #993851 }
+.route li::before { content: ''; position: absolute; top: .53rem; left: -.44rem; width: .6rem; height: .6rem; border: 1px solid #574438; border-radius: 50%; background: #fffaf0 }
+.route .here::before { background: #993851 }
+.spur { font-size: .85em; display: inline-block; margin-left: .35rem; border-left: 2px dotted #574438; padding-left: .45rem }
+.junction { padding: .8rem; background: #f5ebdb; border-radius: .6rem }
+.action { display: inline-block; padding: .4rem .7rem; margin: .15rem .2rem .15rem 0; border: 1px solid #574438; border-radius: .4rem; background: #fffaf0 }
+.primary { background: #85344b; color: white }
+.grid { display: grid; grid-template-columns: repeat(6,1fr); margin: .85rem 0; overflow: hidden; border: 1px solid #736553; border-radius: .5rem }
+.grid span { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid #c4b89e; font-size: clamp(1.1rem,5vw,1.8rem) }
+.pair { outline: 2px dashed #713047; outline-offset: -4px; background: #fce3d9 }
+</style>
+<main>
+<h1>Куда пропал Дуду?</h1>
+<p>Две схемы прототипа. Подписи под каждой описывают действие игрока.</p>
+<div class="frames">
+<figure id="field"><section>
+<div class="tools"><span>🍪 1</span><span>Рюкзак</span><span>Координаты</span></div>
+<h2>Тропинка Дуду</h2>
+<ol class="route">
+<li class="here"><strong>Кухня · Бубу здесь</strong> <span class="spur">Выпечка</span></li>
+<li>Кофейня · открыта</li>
+<li>Силуэт 3 <span class="spur">Домик · 1 🍪</span></li>
+<li>Силуэт 4 <span class="spur">Домик · 1 🍪</span></li>
+<li>Силуэт 5</li>
+<li>Силуэт 6 <span class="spur">Домик · 1 🍪</span></li>
+</ol>
+<div class="junction">
+<h3>У кухни</h3><p>Бубу держит записку с заказом на торт.</p>
+<span class="action primary">В кофейню</span>
+<span class="action">Испечь печеньку · бесплатно</span>
+</div></section>
+<figcaption>После кухни видны все шесть клеток и концы боковых тропинок. Крупные действия повторяют ближайшие клетки. Надписи «Силуэт» на схеме обозначают места будущих рисунков.</figcaption></figure>
+<figure id="cafe"><section>
+<h2>Кофейня</h2>
+<p>Бубу: «Сдвинь ягодку вверх. Видишь, какие три окажутся рядом?»</p>
+<div class="tools"><strong>🎂 Осталось для торта</strong><span>🍓 6 · 🍫 6</span></div>
+<div class="grid" role="img" aria-label="Поле шесть на шесть. Во втором столбце под шоколадом лежит ягода. Сдвиг ягоды вверх даёт три ягоды в первом ряду.">
+<span>🍓</span><span class="pair">🍫</span><span>🍓</span><span>🍪</span><span>🍋</span><span>🍫</span>
+<span>🍪</span><span class="pair">🍓</span><span>🍋</span><span>🍫</span><span>🍪</span><span>🍋</span>
+<span>🍋</span><span>🍪</span><span>🍫</span><span>🍓</span><span>🍋</span><span>🍪</span>
+<span>🍫</span><span>🍋</span><span>🍓</span><span>🍪</span><span>🍫</span><span>🍓</span>
+<span>🍓</span><span>🍫</span><span>🍪</span><span>🍋</span><span>🍓</span><span>🍫</span>
+<span>🍪</span><span>🍓</span><span>🍋</span><span>🍫</span><span>🍪</span><span>🍋</span>
+</div>
+<span class="action">Подсказка Бубу</span></section>
+<figcaption>Показана уже запрошенная подсказка. Потянуть ягоду во втором столбце на клетку вверх пальцем или зажатой левой кнопкой. Первый ряд отдаст торту три ягоды. Остаток до каскадов — три ягоды и шесть долек.</figcaption></figure>
+</div></main></html>

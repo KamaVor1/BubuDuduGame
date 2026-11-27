@@ -1,0 +1,5 @@
+{
+  "heart": { "image": "capsule-heart.jpg", "caption": "Сердечко между нами" },
+  "hug": { "image": "capsule-hug.jpg", "caption": "Тёплые объятия" },
+  "ride": { "image": "capsule-ride.jpg", "caption": "Поехали кататься!" }
+}

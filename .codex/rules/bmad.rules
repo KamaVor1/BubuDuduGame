@@ -1,0 +1,21 @@
+project = "C:/Users/Komil/IdeaProjects/BubuDuduGame/_bmad/"
+scripts = [
+    project + "core-tools/scripts/pick_methods.py",
+    project + "method/scripts/tickets.py",
+    project + "scripts/config_utils.py",
+    project + "scripts/knowledge.py",
+    project + "scripts/list_templates.py",
+    project + "scripts/memlog.py",
+    project + "scripts/migrate_v6.py",
+    project + "scripts/render_skill.py",
+    project + "scripts/resolve_config.py",
+    project + "scripts/resolve_customization.py",
+    project + "scripts/roster.py",
+    project + "scripts/setup.py",
+    project + "scripts/setup_check.py",
+    project + "scripts/stamp_release.py",
+    project + "scripts/validate_manifests.py",
+]
+
+prefix_rule(pattern = ["uv", "run", scripts], decision = "allow")
+prefix_rule(pattern = ["uv", "run", "--no-cache", scripts], decision = "allow")

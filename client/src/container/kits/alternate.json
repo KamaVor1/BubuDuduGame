@@ -1,0 +1,34 @@
+{
+  "version": "alternate-2",
+  "keepsakes": {
+    "saucer": "saucer-alternate.png",
+    "strawberry": "strawberry-alternate.png",
+    "key": "key-alternate.png",
+    "bow": "bow-alternate.png"
+  },
+  "photo": {
+    "image": "photo-bakery.jpg",
+    "description": "Дуду сидит возле весов и клубничного торта в пекарне.",
+    "dudu": {
+      "x": 0.1,
+      "y": 0.345,
+      "width": 0.3,
+      "height": 0.5
+    }
+  },
+  "bonusPhoto": {
+    "image": "photo-picnic.jpg",
+    "description": "Дуду с красной бабочкой на клетчатом пледе у пруда.",
+    "dudu": {
+      "x": 0.585,
+      "y": 0.33,
+      "width": 0.29,
+      "height": 0.55
+    }
+  },
+  "clue": {
+    "label": "Перезвон из пекарни",
+    "recording": "kiosk-bells.wav",
+    "transcript": "За мелодией слышны два коротких звонка и один долгий. Так звенел самокат у кондитерской!"
+  }
+}

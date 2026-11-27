@@ -1,0 +1,395 @@
+openapi: 3.0.0
+info:
+  title: BubuDuduGame API
+  version: 0.0.0
+tags:
+  - name: Test
+  - name: Journey
+paths:
+  /api/journeys/{journeyId}:
+    get:
+      operationId: getJourney
+      parameters:
+        - name: journeyId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/JourneyUuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JourneyProgress'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JourneyError'
+      tags:
+        - Journey
+  /api/journeys/{journeyId}/actions:
+    post:
+      operationId: applyAction
+      parameters:
+        - name: journeyId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/JourneyUuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JourneyProgress'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JourneyError'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JourneyProgress'
+      tags:
+        - Journey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JourneyAction'
+  /api/journeys/{journeyId}/finale:
+    get:
+      operationId: getFinale
+      parameters:
+        - name: journeyId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/JourneyUuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinaleManifest'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JourneyError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JourneyError'
+      tags:
+        - Journey
+  /api/journeys/{journeyId}/finale/{version}/{material}:
+    get:
+      operationId: getFinaleMaterial
+      parameters:
+        - name: journeyId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/JourneyUuid'
+        - name: version
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: material
+          in: path
+          required: true
+          description: 'Материал комплекта: riddle — загадка, hint — последняя подсказка, postcard — открытка.'
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinaleMaterial'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JourneyError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JourneyError'
+      tags:
+        - Journey
+  /test:
+    get:
+      operationId: getTest
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            text/plain:
+              schema:
+                type: string
+      tags:
+        - Test
+components:
+  schemas:
+    CafeOrder:
+      type: object
+      required:
+        - photoPieces
+        - strawberry
+        - latitudeDigits
+        - longitudeDigits
+      properties:
+        photoPieces:
+          type: integer
+          format: int32
+        strawberry:
+          type: boolean
+        latitudeDigits:
+          type: string
+        longitudeDigits:
+          type: string
+    ClaimSouvenir:
+      type: object
+      required:
+        - type
+        - houseId
+        - choiceId
+      properties:
+        type:
+          type: string
+          enum:
+            - claimSouvenir
+        houseId:
+          $ref: '#/components/schemas/NonblankId'
+        choiceId:
+          $ref: '#/components/schemas/NonblankId'
+      allOf:
+        - $ref: '#/components/schemas/JourneyAction'
+    CompleteScene:
+      type: object
+      required:
+        - type
+        - sceneId
+        - attemptId
+      properties:
+        type:
+          type: string
+          enum:
+            - completeScene
+        sceneId:
+          allOf:
+            - $ref: '#/components/schemas/NonblankId'
+          description: Для бесплатной выпечки передайте baking. Требуется записка с кухни. Первое завершение приносит одну печеньку.
+        attemptId:
+          $ref: '#/components/schemas/NonblankId'
+        bonusPhoto:
+          type: boolean
+      allOf:
+        - $ref: '#/components/schemas/JourneyAction'
+    ConfirmIntro:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum:
+            - confirmIntro
+      allOf:
+        - $ref: '#/components/schemas/JourneyAction'
+    FinaleManifest:
+      type: object
+      required:
+        - version
+        - latitude
+        - longitude
+      properties:
+        version:
+          type: string
+        latitude:
+          type: string
+        longitude:
+          type: string
+    FinaleMaterial:
+      type: object
+      required:
+        - text
+      properties:
+        text:
+          type: string
+        image:
+          type: string
+          description: Иллюстрация открытки в виде data URL с изображением PNG.
+    JourneyAction:
+      type: object
+      required:
+        - actionId
+        - type
+      properties:
+        actionId:
+          $ref: '#/components/schemas/JourneyUuid'
+        type:
+          type: string
+      discriminator:
+        propertyName: type
+        mapping:
+          confirmIntro: '#/components/schemas/ConfirmIntro'
+          openGift: '#/components/schemas/OpenGift'
+          openHouse: '#/components/schemas/OpenHouse'
+          claimSouvenir: '#/components/schemas/ClaimSouvenir'
+          completeScene: '#/components/schemas/CompleteScene'
+    JourneyError:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+    JourneyProgress:
+      type: object
+      required:
+        - stage
+        - cookies
+        - backpack
+      properties:
+        stage:
+          type: string
+          enum:
+            - intro
+            - field
+            - postcard
+        cookies:
+          type: integer
+          format: int32
+        backpack:
+          type: array
+          items:
+            type: string
+        kitchenNote:
+          $ref: '#/components/schemas/KitchenOrder'
+        cafeOrder:
+          $ref: '#/components/schemas/CafeOrder'
+        photoTicket:
+          $ref: '#/components/schemas/PhotoTicket'
+        kioskKey:
+          $ref: '#/components/schemas/KioskKey'
+        parkBow:
+          $ref: '#/components/schemas/ParkBow'
+        workshopEnvelope:
+          $ref: '#/components/schemas/WorkshopEnvelope'
+        openedHouses:
+          type: array
+          items:
+            type: string
+        souvenirs:
+          type: object
+          additionalProperties:
+            type: string
+        bakingReward:
+          type: boolean
+          description: Награда за первое украшенное печенье получена.
+    JourneyUuid:
+      type: string
+      pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+    KioskKey:
+      type: object
+      required:
+        - latitudeDigits
+        - longitudeDigits
+      properties:
+        latitudeDigits:
+          type: string
+        longitudeDigits:
+          type: string
+    KitchenOrder:
+      type: object
+      required:
+        - order
+        - latitudeWhole
+        - longitudeWhole
+      properties:
+        order:
+          type: string
+        latitudeWhole:
+          type: string
+        longitudeWhole:
+          type: string
+    NonblankId:
+      type: string
+      pattern: \S
+    OpenGift:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum:
+            - openGift
+      allOf:
+        - $ref: '#/components/schemas/JourneyAction'
+    OpenHouse:
+      type: object
+      required:
+        - type
+        - houseId
+      properties:
+        type:
+          type: string
+          enum:
+            - openHouse
+        houseId:
+          $ref: '#/components/schemas/NonblankId'
+      allOf:
+        - $ref: '#/components/schemas/JourneyAction'
+    ParkBow:
+      type: object
+      required:
+        - latitudeDigits
+        - longitudeDigits
+      properties:
+        latitudeDigits:
+          type: string
+        longitudeDigits:
+          type: string
+    PhotoTicket:
+      type: object
+      required:
+        - latitudeDigits
+        - longitudeDigits
+      properties:
+        latitudeDigits:
+          type: string
+        longitudeDigits:
+          type: string
+    WorkshopEnvelope:
+      type: object
+      required:
+        - latitudeDigits
+        - longitudeDigits
+      properties:
+        latitudeDigits:
+          type: string
+        longitudeDigits:
+          type: string
